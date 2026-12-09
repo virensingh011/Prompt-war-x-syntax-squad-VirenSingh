@@ -1,0 +1,339 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0d0d0d">
+<title>Agent Trio – AI Event Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0a0a0a;--mute:#8b8b8b;--line:#ececec;--lav:#c9a9d8;--lav-t:#2d2138;--sage:#cfdad5;--sage-t:#233029;--grey:#e9e9e9;--grey-t:#6f6f6f;--peach:#f3dcc9;--peach-t:#5a3818}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 14px/1.5 'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0}
+button{font:500 14px 'Geist',system-ui,sans-serif;cursor:pointer;border:0}
+:focus-visible{outline:2px solid #7c4fa0;outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:60px 268px minmax(0,1fr);height:100vh}
+
+/* rail */
+.rail{background:#050505;display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0}
+.logo{display:grid;grid-template-columns:repeat(2,9px);gap:4px;margin-bottom:8px}.logo i{width:9px;height:9px;border-radius:50%;background:#3a3a3a}
+.logo i:nth-child(1){background:#c9a9d8}.logo i:nth-child(2){background:#bcd3c9}.logo i:nth-child(3){background:#f0cdb0}
+.tile{width:32px;height:32px;border-radius:9px;background:#d9bfe8;color:#1b1224;display:grid;place-items:center;font-weight:700;font-size:15px}
+.rail .sp{flex:1}
+.cfg{width:32px;height:32px;border-radius:9px;background:#161616;color:#bdbdbd;font:500 13px ui-monospace,Menlo,monospace}.cfg:hover{background:#222;color:#fff}
+.M{--c:#a878c4;--cbg:#d8bde6;--ct:#7d4d9a}.W{--c:#6faa94;--cbg:#bcd3c9;--ct:#3f7a68}.D{--c:#e09a64;--cbg:#f0cdb0;--ct:#b0662c}
+.ag{--ring:#050505;position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--cbg);color:#1b1b1b;font-weight:600;font-size:13px;transition:box-shadow .2s}
+.ag.on{box-shadow:0 0 0 2px var(--ring),0 0 0 4px var(--c)}
+.ag.done::after{content:'\2713';position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:#2f6b57;color:#fff;font-size:9px;display:grid;place-items:center;border:1.5px solid var(--ring)}
+
+/* sidebar */
+.side{background:#0d0d0d;color:#ededed;display:flex;flex-direction:column;gap:12px;padding:18px 12px 12px;min-height:0}
+.side-top{display:flex;justify-content:space-between;align-items:center;padding:0 6px}
+.side h2{font:600 22px/1 'Geist',sans-serif;letter-spacing:-.02em;color:#fff}
+.sq{min-width:34px;height:26px;padding:0 9px;border-radius:8px;background:#1a1a1a;color:#bdbdbd;font-size:12px;display:grid;place-items:center}
+#cl{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:0;scrollbar-width:thin;scrollbar-color:#2a2a2a transparent}
+.none{color:#6d6d6d;font-size:13px;padding:6px}
+details.grp{background:#141414;border:1px solid #1f1f1f;border-radius:12px;padding:10px 12px}
+details.grp summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:500;color:#f0f0f0;padding:2px 0 6px}
+details.grp summary::-webkit-details-marker{display:none}
+details.grp summary::after{content:'\2013';color:#777}details.grp:not([open]) summary::after{content:'+'}
+.ci{display:grid;grid-template-columns:16px 1fr auto;gap:10px;align-items:start;padding:7px 0;color:#e4e4e4;font-size:13.5px;cursor:pointer;line-height:1.35}
+.ci input{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:2px 0 0;border:1.5px solid #4a4a4a;border-radius:5px;background:transparent;cursor:pointer}
+.ci input:checked{background:#c9a9d8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%231b1224' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;border-color:#c9a9d8}
+.ci input:checked+span{color:#6a6a6a;text-decoration:line-through}
+.ci em{font-style:normal;color:#767676;font-size:12px;padding-top:1px}.ci em.u{color:#f0b184}
+.pro{background:#151515;border:1px solid #232323;border-radius:14px;padding:16px}
+.pro small{display:block;color:#bdbdbd;font-size:13px}
+.pro .big{font:600 40px/1.05 'Geist',sans-serif;letter-spacing:-.03em;color:#fff;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.pro ul{list-style:none;padding:0;margin:12px 0 0;color:#8c8c8c;font-size:12.5px}.pro li{padding:2px 0}.pro li::before{content:'\2014\00a0'}
+
+/* main */
+.main{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;padding:22px 28px 0}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mh h1{font:500 24px/1.2 'Geist',sans-serif;letter-spacing:-.02em}
+.mh h1 i{font-style:normal;color:#c4c4c4;font-weight:300;margin:0 8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bt{height:40px;padding:0 18px;border-radius:10px;background:#ebebeb;color:#3a3a3a;transition:background .15s}.bt:hover{background:#e0e0e0}
+#go{background:#0a0a0a;color:#fff}#go:hover:not(:disabled){background:#2a2a2a}#go:disabled{opacity:.55;cursor:wait}
+.brief{display:grid;grid-template-columns:1.25fr 1.2fr .95fr 1.1fr .8fr;gap:10px;margin:18px 0 18px}
+.fld{background:#f3f3f3;border-radius:12px;padding:9px 14px 8px;border:2px solid transparent;transition:background .15s,border-color .15s}
+.fld:focus-within{border-color:#0a0a0a;background:#fff}
+.fld label{display:block;font-size:11.5px;color:var(--mute);margin:0 0 1px}
+.fld input,.fld select{width:100%;border:0;background:transparent;padding:0;font:500 15px 'Geist',sans-serif;color:var(--ink);outline:0;min-height:24px}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px}
+#tl,.col{overflow:auto;min-height:0;padding-bottom:96px;scrollbar-width:thin;scrollbar-color:#dcdcdc transparent}
+.col{display:flex;flex-direction:column;gap:12px}
+
+/* timeline */
+.dayhd{padding-left:64px;line-height:1}.dayhd b{display:block;font:600 46px/1 'Geist',sans-serif;letter-spacing:-.04em}.dayhd span{display:block;margin-top:6px;color:var(--mute);font-size:15px}
+.axw{padding-top:14px}.axis{position:relative}
+.hr{position:absolute;left:0;right:0;border-top:1px solid var(--line)}.hr span{position:absolute;left:0;top:-9px;background:#fff;padding-right:8px;font-size:12px;color:#b3b3b3}
+.bks{position:absolute;left:64px;right:0;top:0;bottom:0}
+.bk{position:absolute;left:0;right:0;border-radius:10px;padding:8px 10px;overflow:hidden;transition:top .25s,height .25s}
+.bk.p{background:var(--lav);color:var(--lav-t)}.bk.s{background:var(--sage);color:var(--sage-t)}.bk.g{background:var(--grey);color:var(--grey-t)}
+.bk .t{font-size:13px;font-weight:500;line-height:1.25}
+.bk .m{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:12px;opacity:.85}
+.bk.sm{display:flex;align-items:center;justify-content:space-between;gap:8px}.bk.sm .m{margin:0}
+.bk .ed{width:88px;height:22px;border:0;border-radius:6px;background:transparent;padding:0 2px;font:600 12px 'Geist',sans-serif;color:inherit;font-variant-numeric:tabular-nums}
+.bk .ed:hover,.bk .ed:focus{background:rgba(255,255,255,.55);outline:0}
+.bk .ed::-webkit-calendar-picker-indicator{display:none}
+.empty-tl{min-height:520px;display:grid;place-items:center;text-align:center;border-radius:14px;background:repeating-linear-gradient(to bottom,transparent 0 63px,var(--line) 63px 64px)}
+.empty-tl div{background:#fff;padding:18px 22px;border-radius:14px;max-width:340px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.empty-tl b{display:block;font-size:16px;margin-bottom:2px}.empty-tl span{color:var(--mute)}
+
+/* cards */
+.card{background:#f6f6f6;border-radius:16px;padding:18px}
+.card h2{font:600 15px/1.3 'Geist',sans-serif;letter-spacing:-.01em}
+.card h3{font:600 13px/1.3 'Geist',sans-serif;margin:14px 0 6px}
+.card .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}.card .hd p{color:var(--mute);font-size:13px}
+.card.ok{background:var(--sage);color:var(--sage-t)}.card.risk{background:var(--peach);color:var(--peach-t)}
+.card.ok p,.card.risk p{margin-top:2px;font-size:13.5px;opacity:.8}.card.ok #sht,.card.risk #sht{font-size:18px}
+#live{margin-top:12px}#live>p{margin:0;font-size:13px}
+.rk{list-style:none;margin:0;padding:10px 12px;background:rgba(255,255,255,.55);border-radius:10px;font-size:13px;color:#3b2a18}
+.rk li{position:relative;padding-left:14px;margin:4px 0}.rk li::before{content:'';position:absolute;left:0;top:.6em;width:5px;height:5px;border-radius:50%;background:#c9772f}
+#trace{list-style:none;margin:0;padding:0;max-height:230px;overflow:auto;scrollbar-width:thin}
+#trace:empty::before{content:'Agent activity appears here once you generate a plan.';color:var(--mute);font-size:13.5px}
+#trace li{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:8px 0;border-top:1px solid #e8e8e8;font-size:13px;color:#4a4a4a;line-height:1.4}
+#trace li:first-child{border-top:0}
+#trace li .who{font-weight:600;color:var(--ct)}
+.bl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:9px 0;border-top:1px solid #e8e8e8;font-size:13.5px}
+.bl b{display:flex;align-items:center;gap:8px;font-weight:500;font-variant-numeric:tabular-nums}
+.bl small{width:34px;text-align:right;color:var(--mute);font-size:12px}
+.bl .ed{width:100px;height:32px;border:1px solid #e0e0e0;border-radius:8px;background:#fff;padding:0 8px;text-align:right;font:500 13px 'Geist',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.bl .ed:focus{outline:0;border-color:var(--ink)}
+.bl .bw{grid-column:1/-1;height:4px;background:#e3e3e3;border-radius:2px}.bl .bw i{display:block;height:100%;background:var(--lav);border-radius:2px;transition:width .25s}
+.st{padding:10px 0;border-top:1px solid #e8e8e8;font-size:13.5px}
+.st>span{display:inline-block;margin-bottom:4px;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px}
+.pass{background:#d3e4dc;color:#245a47}.fail{background:var(--peach);color:#8a4a17}
+.st em{display:block;color:var(--mute);font-style:normal;font-size:13px;margin-top:2px}.st .fb{color:#555}
+#chg ul{margin:0;padding-left:18px;font-size:13px;color:#444}#chg li{margin:4px 0}
+
+/* floating status */
+.pill{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 16px 10px 10px;box-shadow:0 10px 34px rgba(0,0,0,.13),0 0 0 1px rgba(0,0,0,.04);z-index:5;white-space:nowrap}
+.pill .ic{width:34px;height:34px;border-radius:10px;background:#0a0a0a;display:grid;place-items:center}
+.pill b{display:block;font-size:15px;line-height:1.2;font-weight:600}.pill>div>span{color:var(--mute);font-size:12.5px}
+.pill .avs{display:flex;margin-left:14px}.pill .avs .ag{--ring:#fff;width:30px;height:30px;margin-left:-8px;border:2px solid #fff;font-size:12px}.pill .avs .ag:first-child{margin-left:0}
+.pill .avs .ag.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
+
+/* settings popover */
+#pop{position:fixed;left:72px;bottom:16px;width:min(440px,calc(100vw - 88px));max-height:72vh;overflow:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 18px 60px rgba(0,0,0,.22),0 0 0 1px rgba(0,0,0,.05);z-index:20}
+#pop h2{font:600 16px/1.3 'Geist',sans-serif}#pop p{color:var(--mute);font-size:13px;margin:2px 0 10px}
+#pop input{width:100%;height:42px;border:1px solid #ddd;border-radius:10px;padding:0 12px;font:inherit}#pop input:focus{outline:0;border-color:var(--ink)}
+#pop pre{white-space:pre-wrap;font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#444;background:#f6f6f6;border-radius:10px;padding:14px;margin:10px 0 0}
+
+@media(max-width:1180px){.grid{grid-template-columns:minmax(0,1fr) 300px;gap:20px}.brief{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:1000px){
+ .app{display:flex;flex-direction:column;height:auto;min-height:100vh}
+ .rail{flex-direction:row;height:56px;padding:0 16px;gap:12px}.rail .sp{flex:1}.logo{margin:0}
+ .main{order:2;height:auto;padding:18px 16px 96px}.side{order:3;min-height:0}#cl{overflow:visible}
+ .grid{display:block}#tl,.col{overflow:visible;padding-bottom:0}.col{margin-top:20px}
+ .pill{position:fixed}#pop{left:12px;bottom:76px;width:calc(100vw - 24px)}
+ .brief{grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){.brief{grid-template-columns:1fr}.mh{align-items:flex-start}.pill .avs{display:none}}
+@media print{*{background:#fff!important;color:#000!important;border-color:#bbb!important;box-shadow:none!important}
+ .rail,.brief,.pill,.actions,#stage,#pop,.pro,.sq{display:none!important}
+ .app{display:block;height:auto}.main{height:auto;padding:0}.grid{display:block}#tl,.col,#cl{overflow:visible;padding:0}.side{padding:0 0 16px}.bk{border:1px solid #bbb}.bk .ed{border:0}}
+</style></head><body>
+<div class="app">
+<nav class="rail" aria-label="Agents">
+<div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="tile" id="rday" aria-hidden="true">8</div>
+<div class="ag M" data-c="M" title="Mastermind: breaks the task into steps">M</div>
+<div class="ag W" data-c="W" title="Workhorse: completes each step">W</div>
+<div class="ag D" data-c="D" title="Devil’s Advocate: checks mistakes and risks">D</div>
+<div class="sp"></div>
+<button class="cfg" id="cfg" type="button" aria-label="AI settings and prompts" aria-expanded="false">&gt;_</button>
+</nav>
+<aside class="side" aria-label="Checklist">
+<div class="side-top"><h2>Checklist</h2><span class="sq" id="ckn">0/0</span></div>
+<div id="cl"></div>
+<div class="pro"><small>Per guest</small><div class="big" id="kpg">—</div><small>from your total budget</small>
+<ul><li><span id="kbud">—</span> total budget</li><li><span id="kdur">—</span> event length</li><li><span id="kcb">—</span> issues caught by review</li></ul></div>
+</aside>
+<main class="main">
+<header class="mh"><h1><span id="ttl">New event</span><i>/</i><span id="dte">Brief</span></h1>
+<div class="actions"><span class="actions" id="tools" hidden><button class="bt" type="button" id="ics">Add to calendar</button><button class="bt" type="button" id="cp">Copy</button><button class="bt" type="button" onclick="print()">Print</button></span><button class="bt" id="go" type="submit" form="f">Generate plan</button></div></header>
+<form class="brief" id="f" aria-label="Event details">
+<div class="fld"><label for="type">Event type</label><select id="type"><option value="fest">College fest</option><option value="workshop">Workshop</option><option value="birthday">Birthday party</option><option value="corporate">Corporate meetup</option></select></div>
+<div class="fld"><label for="date">Date</label><input id="date" type="date" required></div>
+<div class="fld"><label for="start">Start time</label><input id="start" type="time" value="10:00" required></div>
+<div class="fld"><label for="budget">Budget (₹)</label><input id="budget" type="number" min="1000" step="500" value="150000" required></div>
+<div class="fld"><label for="guests">Guests</label><input id="guests" type="number" min="5" value="200" required></div>
+</form>
+<div class="grid">
+<section id="tl" aria-label="Schedule"></section>
+<section class="col" aria-label="Review">
+<div class="card" id="stage"><div class="hd"><h2>Agent activity</h2></div><ul id="trace" aria-live="polite"></ul></div>
+<div id="out" style="display:contents"></div>
+</section>
+</div>
+<div class="pill" role="status"><div class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3" fill="#c9a9d8"/><circle cx="5" cy="18" r="3" fill="#bcd3c9"/><circle cx="19" cy="18" r="3" fill="#f0cdb0"/></svg></div>
+<div><b id="pt">Agent Trio</b><span id="rd">Idle</span></div>
+<div class="avs"><div class="ag M" data-c="M">M</div><div class="ag W" data-c="W">W</div><div class="ag D" data-c="D">D</div></div></div>
+</main>
+</div>
+<div id="pop" hidden><h2>Connect your own AI</h2><p>Paste your Worker URL. Leave empty to use the built-in agents.</p><input id="ep" type="url" placeholder="https://your-worker.workers.dev" aria-label="Worker URL">
+<h2 style="margin-top:22px">How the agents are prompted</h2><pre id="pr"></pre></div>
+<script>
+const $=s=>document.querySelector(s),inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),tm=s=>{const[a,b]=s.split(':');return+a*60+ +b};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),DAY=864e5;
+const T={
+fest:{n:'college fest',food:180,cats:[['Venue & logistics',22,0],['Food & refreshments',25,0],['Stage, sound & lights',20,0],['Decor & branding',10,1],['Prizes & performers',15,1],['Marketing & printing',8,1]],
+sched:[['Registration & welcome',45],['Inauguration',30],['Events: round 1',120],['Lunch',60,'13:00'],['Events: finals',120],['Cultural performance',90],['Prize distribution',30],['Wrap-up & cleanup',45]],
+tasks:[['Get college permission & book venue',30],['Confirm performers & judges',21],['Open registrations',21],['Book sound, stage & lights',14],['Print posters, passes & banners',10],['Arrange volunteers & duty roster',7],['Confirm catering headcount',5],['Arrange first-aid kit & security',3],['Full venue rehearsal',1]]},
+workshop:{n:'workshop',food:250,cats:[['Venue & AV equipment',35,0],['Food & refreshments',25,0],['Speaker / trainer fees',20,0],['Materials & kits',10,1],['Marketing & printing',10,1]],
+sched:[['Check-in',30],['Opening & goals',20],['Session 1',90],['Tea break',20],['Session 2',90],['Lunch',60,'13:00'],['Hands-on activity',120],['Q&A & feedback',30]],
+tasks:[['Book venue & projector',25],['Confirm speaker & agenda',21],['Open registrations',18],['Prepare slides, kits & handouts',7],['Confirm catering headcount',4],['Test AV & Wi-Fi',1]]},
+birthday:{n:'birthday party',food:350,cats:[['Venue',25,0],['Food & cake',35,0],['Decor & balloons',15,1],['Entertainment & games',15,1],['Return gifts',10,1]],
+sched:[['Guests arrive',30],['Welcome & games',60],['Snacks',30],['Cake cutting',20],['Dinner',60,'20:00'],['Music & dancing',60],['Return gifts & goodbye',20]],
+tasks:[['Book venue',21],['Send invitations',14],['Order cake',7],['Book decor & entertainer',10],['Buy return gifts',5],['Confirm guest count with caterer',3],['Pick up cake & decor',1]]},
+corporate:{n:'corporate meetup',food:400,cats:[['Venue',30,0],['Catering',30,0],['Speakers & hosts',15,0],['AV & tech',10,1],['Branding & swag',10,1],['Marketing',5,1]],
+sched:[['Registration & networking',45],['Keynote',45],['Talk 1',40],['Talk 2',40],['Lunch',60,'13:00'],['Panel',60],['Networking',60],['Close',15]],
+tasks:[['Book venue',30],['Confirm speakers',28],['Open registrations',21],['Order swag & badges',10],['Share agenda with attendees',5],['Confirm catering headcount',4],['AV check',1]]}};
+const log=(c,who,t)=>{if(c=='D'&&!/^Round/.test(t))(window.CL=window.CL||[]).push(t);if(c=='W'&&(window.CL||[]).length&&!/drafted|ready/.test(t))(window.FX=window.FX||[]).push(t);const l=document.createElement('li');l.className=c;l.innerHTML=`<span class="who">${who}</span><span>${t}</span>`;const u=$('#trace');u.querySelector('.empty')?.remove();u.append(l);u.scrollTop=1e9;document.querySelectorAll('.ag').forEach(a=>a.classList.toggle('on',a.dataset.c==c));$('#pt').textContent=who;const m=/^Round (\d)/.exec(t);if(m)$('#rd').textContent='Review round '+m[1]+' of 3'};
+const fixSum=(b,total)=>{const d=total-b.reduce((s,c)=>s+c.amt,0),o=b.filter(c=>!/Food|Catering|Contingency/.test(c.n)).sort((a,c)=>c.amt-a.amt);(o[0]||b[0]).amt+=d};
+
+function mastermind(i){const t=T[i.type];return{t,steps:['Schedule','Budget split','Checklist']}}
+function workhorse(step,i,t,plan){
+ if(step=='Schedule'){let cur=tm(i.start);plan.sched=t.sched.map(([n,d,p])=>{const s=p?tm(p):cur,e=s+d;cur=e;return{n,s,e,p}})}
+ if(step=='Budget split')plan.bud=t.cats.map(([n,w,f])=>({n,flex:f,amt:Math.round(i.budget*w/100/100)*100}));
+ if(step=='Checklist')plan.tasks=t.tasks.map(([n,d])=>({n,due:i.date-d*DAY,d}))}
+function devil(plan,i,t){const out=[],S=[...plan.sched].sort((a,b)=>a.s-b.s),food=plan.bud.find(c=>/Food|Catering/.test(c.n)),sum=plan.bud.reduce((s,c)=>s+c.amt,0),today=new Date().setHours(0,0,0,0);
+ for(let k=1;k<S.length;k++)if(S[k].s<S[k-1].e){out.push({id:'overlap',fix:1,m:`"${S[k].n}" starts at ${hm(S[k].s)} but "${S[k-1].n}" runs until ${hm(S[k-1].e)}. Clashing timings.`});break}
+ if(!plan.bud.some(c=>c.n=='Contingency'))out.push({id:'cont',fix:1,m:'No contingency money. Real events always overrun, so 100% allocated is overspending waiting to happen.'});
+ if(food&&!food.short&&food.amt/i.guests<t.food)out.push({id:'food',fix:1,m:`Food is ${inr(Math.floor(food.amt/i.guests))} per guest. A ${t.n} needs about ${inr(t.food)}. Guests will go hungry or the budget will be broken later.`});
+ if(sum!==i.budget)out.push({id:'sum',fix:1,m:`Budget lines add up to ${inr(sum)}, not ${inr(i.budget)}.`});
+ const late=plan.tasks.filter(x=>x.due<today&&!x.urgent);if(late.length)out.push({id:'late',fix:1,m:`${late.length} task(s) have due dates in the past (e.g. "${late[0].n}").`});
+ if(i.guests>100&&!plan.tasks.some(x=>/first-aid|crowd/i.test(x.n)))out.push({id:'safe',fix:1,m:`${i.guests} guests but nothing about first-aid or crowd control.`});
+ if(i.budget/i.guests<100)out.push({id:'pg',m:`Only ${inr(i.budget/i.guests)} per guest. Very tight for any ${t.n}.`});
+ if(Math.round((i.date-today)/DAY)<7)out.push({id:'lead',m:'Event is under a week away. Venue and vendor availability is a real risk.'});
+ if(S.at(-1).e>22*60)out.push({id:'late-end',m:`Event ends at ${hm(S.at(-1).e)}. Check venue closing time and guest transport.`});
+ const f=plan.bud.find(c=>c.n=='Food & refreshments'||c.n=='Food & cake'||c.n=='Catering');
+ if(f&&f.short)out.push({id:'short',m:`Food is still about ${inr(f.short)} short even after cutting flexible lines. Raise the budget or cut guests.`});
+ return out}
+function repair(issues,i,t,plan){const ids=issues.map(x=>x.id),done=[];
+ if(ids.includes('overlap')){let cur=tm(i.start);plan.sched=plan.sched.map(x=>{const s=x.p?Math.max(cur,tm(x.p)):cur,e=s+(x.e-x.s);cur=e;return{...x,s,e}});done.push('Re-flowed the schedule so each item starts after the previous one ends.')}
+ if(ids.includes('cont')){plan.bud.forEach(c=>c.amt=Math.round(c.amt*.92/100)*100);plan.bud.push({n:'Contingency',flex:0,amt:Math.round(i.budget*.08)});done.push('Added an 8% contingency line, taken evenly from every category.')}
+ if(ids.includes('food')){const f=plan.bud.find(c=>/Food|Catering/.test(c.n));let need=Math.max(0,Math.ceil(t.food*i.guests/100)*100-f.amt);const asked=need;for(const c of plan.bud.filter(c=>c.flex).sort((a,b)=>b.amt-a.amt)){const x=Math.min(need,Math.floor(c.amt*.5/100)*100);c.amt-=x;f.amt+=x;need-=x}f.short=need;done.push(`Moved ${inr(asked-need)} from flexible lines (decor, prizes, marketing) to food.`)}
+ if(ids.includes('late')){plan.tasks.forEach(x=>{if(x.due<new Date().setHours(0,0,0,0)){x.due=new Date().setHours(0,0,0,0);x.urgent=1}});done.push('Pulled overdue tasks to today and marked them urgent.')}
+ if(ids.includes('safe')){plan.tasks.push({n:'Arrange first-aid kit & crowd control',due:i.date-3*DAY,d:3});done.push('Added a first-aid and crowd-control task.')}
+ fixSum(plan.bud,i.budget);if(!ids.includes('sum'))return done;done.push('Rebalanced rounding so the budget adds up exactly.');return done}
+
+const PROMPTS={
+mastermind:`ROLE: You are Mastermind, the lead planner of a three-agent event team.
+TASK: Read the event brief and decide the strategy. Do not write the plan itself.
+THINK ABOUT: budget per guest, days left before the event, and what usually goes wrong for this event type in India (permissions, weather, power backup, vendor delays).
+OUTPUT: JSON only, no other text: {"strategy":"2 sentences","priorities":["exactly 3 short items"]}`,
+workhorse:`ROLE: You are Workhorse, the planner who does the work.
+TASK: Using the brief and Mastermind’s priorities, produce the full plan: schedule, budget split and checklist. If Devil’s Advocate issues are listed, fix every one of them.
+RULES:
+1. Schedule items must not overlap. Times are HH:MM and durations are in minutes.
+2. Budget amounts are whole INR and must add up exactly to the total budget.
+3. Include a budget line named exactly "Contingency" (about 8%) and name the food line "Food & refreshments".
+4. Checklist tasks use days_before: how many days before the event the task is due.
+OUTPUT: JSON only, no other text: {"schedule":[{"name":"","start":"HH:MM","minutes":0}],"budget":[{"name":"","amount":0,"flexible":false}],"checklist":[{"task":"","days_before":0}]}`,
+devil:`ROLE: You are Devil’s Advocate. Your job is to break the plan, not to praise it.
+TASK: Find realistic mistakes and risks: overspending, clashing timings, forgotten items, and local realities such as permissions, weather and power backup.
+RULES: Report at most 4 issues. Each must be concrete and name the item it affects. If the plan is sound, return an empty list.
+OUTPUT: JSON only, no other text: {"issues":["..."]}`};
+function stress(plan,i,t){
+ const base=devil(plan,i,t).map(x=>x.id),today=new Date().setHours(0,0,0,0),cl=o=>JSON.parse(JSON.stringify(o));
+ const sc=[['Guests go up 20%',()=>[plan,{...i,guests:Math.ceil(i.guests*1.2)},t]],
+  ['Budget is cut by 10%',()=>{const p=cl(plan),b=Math.round(i.budget*.9);p.bud.forEach(c=>c.amt=Math.round(c.amt*.9));fixSum(p.bud,b);return[p,{...i,budget:b},t]}],
+  ['Caterer cancels and the replacement costs 25% more',()=>[plan,i,{...t,food:t.food*1.25}]],
+  ['Event runs 45 minutes over',()=>{const p=cl(plan);p.sched.sort((a,b)=>a.s-b.s).at(-1).e+=45;return[p,i,t]}],
+  ['Date moves up to 3 days from now',()=>{const i2={...i,date:today+3*DAY},p=cl(plan);p.tasks.forEach(x=>{x.urgent=0;x.due=i2.date-x.d*DAY});return[p,i2,t]}]];
+ return sc.map(([n,f])=>{const[p,i2,t2]=f(),iss=devil(p,i2,t2).filter(x=>!base.includes(x.id));if(!iss.length)return{n,ok:1};
+  const fx=iss.filter(x=>x.fix),pc=cl(p),done=fx.length?repair(fx,i2,t2,pc):[],sh=(pc.bud.find(c=>c.short)||{}).short;
+  return{n,ok:0,why:iss[0].m,fb:[...done,...iss.filter(x=>!x.fix).map(x=>x.m),sh?`Still ${inr(sh)} short: raise the budget or cut guests.`:''].filter(Boolean).join(' ')}})}
+const sHTML=r=>`<div class="hd"><h2>Stress test</h2><p>Holds up in ${r.filter(x=>x.ok).length} of ${r.length} what-if scenarios as it is. The rest have a ready fallback.</p></div>`+r.map(x=>`<div class="st"><span class="${x.ok?'pass':'fail'}">${x.ok?'Holds':'Needs a fallback'}</span><div>${x.n}${x.ok?'':`<em>${x.why}</em><em class="fb">Fallback: ${x.fb}</em>`}</div></div>`).join('');
+async function ask(EP,sys,user){const r=await fetch(EP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:sys,user})});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json(),m=(j.text||'').match(/\{[\s\S]*\}/);return JSON.parse(m[0])}
+const ctx=(i,t)=>`Event: ${t.n}; date ${new Date(i.date).toDateString()}; start ${i.start}; budget INR ${i.budget}; guests ${i.guests}; location India.`;
+const toPlan=(j,i)=>({sched:j.schedule.map(x=>({n:x.name,s:tm(x.start),e:tm(x.start)+x.minutes})),bud:j.budget.map(x=>({n:x.name,flex:!!x.flexible,amt:Math.round(x.amount)})),tasks:j.checklist.map(x=>({n:x.task,d:x.days_before,due:i.date-x.days_before*DAY}))});
+async function runAI(i,t,EP){
+ log('M','Mastermind','Asking the AI to set strategy and priorities…');
+ const mm=await ask(EP,PROMPTS.mastermind,ctx(i,t));
+ log('M','Mastermind',`${mm.strategy} Priorities: ${mm.priorities.join('; ')}.`);
+ const WS=PROMPTS.workhorse;
+ let plan,fb='';
+ for(let r=1;r<=3;r++){
+  plan=toPlan(await ask(EP,WS,ctx(i,t)+'\nMastermind: '+JSON.stringify(mm)+(fb?'\nDevil issues to fix:\n'+fb:'')),i);
+  log('W','Workhorse',r==1?'Full draft ready.':'Revised plan ready.');if(r==1)window.DRAFT=JSON.parse(JSON.stringify(plan));
+  const det=devil(plan,i,t).filter(x=>x.fix);let cr=[];
+  try{cr=(await ask(EP,PROMPTS.devil,ctx(i,t)+'\nPlan: '+JSON.stringify({schedule:plan.sched.map(x=>[x.n,hm(x.s),hm(x.e)]),budget:plan.bud.map(x=>[x.n,x.amt]),checklist:plan.tasks.map(x=>[x.n,x.d])}))).issues||[]}catch(e){}
+  const all=[...det.map(x=>x.m),...cr];
+  if(!all.length){log('D','Devil’s Advocate',`Round ${r}: nothing left to attack. Approved.`);break}
+  log('D','Devil’s Advocate',`Round ${r}: ${all.length} issue(s).`);for(const m of all){log('D','Devil’s Advocate',m);await sleep(250)}
+  fb=all.join('\n');log('M','Mastermind','Sending the work back to Workhorse.');
+  if(r==3)repair(det,i,t,plan).forEach(m=>log('W','Workhorse',m))}
+ return{plan,risks:devil(plan,i,t).filter(x=>!x.fix)}}
+async function run(i){const plan={},t=T[i.type],P=700;
+ $('#trace').innerHTML='';$('#out').innerHTML='';reset();$('#stage').hidden=false;window.CL=[];window.FX=[];window.DRAFT=null;$('#stage').scrollIntoView({behavior:'smooth'});document.querySelectorAll('.ag').forEach(a=>a.classList.remove('done'));
+ const EP=$('#ep').value.trim();try{localStorage.ep=EP}catch(e){}
+ if(EP){try{const r=await runAI(i,t,EP);render(i,t,r.plan,r.risks);return}catch(e){$('#trace').innerHTML='';log('M','Mastermind','AI endpoint failed ('+e.message+'). Using built-in agents instead.')}}
+ const mm=mastermind(i);log('M','Mastermind',`Breaking the ${t.n} (${i.guests} guests, ${inr(i.budget)}) into ${mm.steps.length} steps: ${mm.steps.join(', ')}.`);await sleep(P);
+ for(const s of mm.steps){log('M','Mastermind',`Workhorse, please do: ${s}.`);await sleep(P/2);workhorse(s,i,t,plan);log('W','Workhorse',`${s} drafted.`);await sleep(P/2)}
+ window.DRAFT=JSON.parse(JSON.stringify(plan));let issues=[];
+ for(let r=1;r<=3;r++){issues=devil(plan,i,t);const fx=issues.filter(x=>x.fix);
+  if(!fx.length){log('D','Devil’s Advocate',`Round ${r}: no fixable problems left. Approved.`);break}
+  log('D','Devil’s Advocate',`Round ${r}: found ${fx.length} problem(s).`);await sleep(P/2);
+  for(const x of fx){log('D','Devil’s Advocate',x.m);await sleep(P/2)}
+  log('M','Mastermind','Sending the work back to Workhorse to fix.');await sleep(P/2);
+  repair(fx,i,t,plan).forEach(m=>log('W','Workhorse',m));await sleep(P)}
+ render(i,t,plan,issues.filter(x=>!x.fix));}
+function render(i,t,plan,risks){
+ const S=[...plan.sched].sort((a,b)=>a.s-b.s),B=[...plan.bud].sort((a,b)=>b.amt-a.amt),tot=B.reduce((s,c)=>s+c.amt,0),dt=d=>new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+ const CL=window.CL||[],FX=window.FX||[],DR=window.DRAFT,moved=DR?plan.bud.map(c=>[c.n,(DR.bud.find(d=>d.n==c.n)||{amt:0}).amt,c.amt]).filter(x=>x[1]!==x[2]):[];
+ const dur=m=>Math.floor(m/60)+'h '+m%60+'m',cap=s=>s[0].toUpperCase()+s.slice(1),D0=new Date(i.date);
+ /* timeline */
+ const PX=2.2,MIN=44,base=Math.floor(S[0].s/60)*60-60,endT=Math.ceil(Math.max(...S.map(x=>x.e))/60)*60+60,H=(endT-base)*PX;
+ const hlab=m=>{const h=m/60%24;return h==12?'noon':h==0?'12 am':h<12?h+' am':(h-12)+' pm'};
+ const kind=n=>/lunch|dinner|snack|tea|break|check-in|registration|arrive|networking|goodbye|wrap|clean|close|return gifts/i.test(n)?'g':/cake|inaugur|keynote|prize|final|panel|cultural|performance|talk|session|welcome|opening/i.test(n)?'p':'s';
+ const place=(x,k)=>{const h=Math.max(MIN,(x.e-x.s)*PX)-3;return`top:${Math.min(Math.max((x.s-base)*PX,0),H-h)}px;height:${h}px`};
+ let hl='';for(let m=base;m<=endT;m+=60)hl+=`<div class="hr" style="top:${(m-base)*PX}px"><span>${hlab(m)}</span></div>`;
+ $('#tl').innerHTML=`<div class="dayhd"><b>${String(D0.getDate()).padStart(2,'0')}</b><span>${D0.toLocaleDateString('en-IN',{weekday:'short'}).toLowerCase()}</span></div><div class="axw"><div class="axis" style="height:${H}px">${hl}<div class="bks">${S.map((x,k)=>`<div class="bk ${kind(x.n)}${x.e-x.s<35?' sm':''}" id="bk${k}" style="${place(x,k)}"><div class="t">${x.n}</div><div class="m"><input class="ed" type="time" value="${hm(x.s)}" data-k="${k}" title="Edit start time" aria-label="Start time of ${x.n}"><span id="en${k}">${x.e-x.s} min, ends ${hm(x.e)}</span></div></div>`).join('')}</div></div></div>`;
+ /* checklist */
+ const T0=new Date().setHours(0,0,0,0),grp=x=>x.urgent||x.due<=T0+7*DAY?'This week':x.due<=T0+31*DAY?'This month':'Later',G={};
+ [...plan.tasks].sort((a,b)=>a.due-b.due).forEach(x=>(G[grp(x)]=G[grp(x)]||[]).push(x));
+ $('#cl').innerHTML=['This week','This month','Later'].filter(g=>G[g]).map(g=>`<details class="grp" open><summary>${g}</summary>${G[g].map(x=>`<label class="ci"><input type="checkbox"><span>${x.n}</span><em class="${x.urgent?'u':''}">${x.urgent?'Do now':dt(x.due)}</em></label>`).join('')}</details>`).join('');
+ $('#ckn').textContent='0/'+plan.tasks.length;
+ /* header + sidebar numbers */
+ $('#ttl').textContent=cap(t.n);$('#dte').textContent=dt(i.date);$('#rday').textContent=D0.getDate();$('#tools').hidden=false;
+ $('#kpg').textContent=inr(tot/i.guests);$('#kbud').textContent=inr(tot);$('#kdur').textContent=dur(S.at(-1).e-S[0].s);$('#kcb').textContent=CL.length;
+ /* review column */
+ const chg=CL.length?`<div class="card" id="chg"><div class="hd"><h2>What the review changed</h2><p>Draft 1 vs final</p></div><h3>Caught by Devil’s Advocate</h3><ul>${CL.map(m=>`<li>${m}</li>`).join('')}</ul><h3>Fixed by Workhorse</h3><ul>${FX.map(m=>`<li>${m}</li>`).join('')||'<li>Nothing left to fix.</li>'}</ul>${moved.length?'<h3>Budget lines that moved</h3>'+moved.map(x=>`<div class="bl"><span>${x[0]}</span><b>${inr(x[1])} → ${inr(x[2])}</b></div>`).join(''):''}</div>`:'';
+ document.querySelectorAll('.ag').forEach(a=>{a.classList.remove('on');a.classList.add('done')});$('#rd').textContent='Plan approved';$('#pt').textContent='Agent review';
+ $('#out').innerHTML=`<div class="card ${risks.length?'risk':'ok'}" id="sh"><h2 id="sht">${risks.length?'Approved, with risks to watch':'Approved by the Devil’s Advocate'}</h2><p>${cap(t.n)} on ${D0.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})} for ${i.guests} guests.</p><div id="live"></div></div>
+ <div class="card"><div class="hd"><h2>Budget</h2><p id="tot">${inr(tot)}</p></div>${B.map((c,k)=>`<div class="bl"><span>${c.n}</span><b><input class="ed" type="number" step="100" min="0" value="${c.amt}" data-k="${k}" aria-label="${c.n} amount"><small id="pc${k}">${Math.round(c.amt/tot*100)}%</small></b><div class="bw"><i id="bw${k}" style="width:${c.amt/tot*100}%"></i></div></div>`).join('')}</div>
+ <div class="card" id="stress">${sHTML(stress(plan,i,t))}</div>${chg}`;
+ $('#ics').onclick=()=>{const p=n=>String(n).padStart(2,'0'),D=new Date(i.date),y=D.getFullYear()+p(D.getMonth()+1)+p(D.getDate()),f=m=>y+'T'+p(Math.floor(m/60)%24)+p(m%60)+'00';
+  const ev=S.map((x,k)=>`BEGIN:VEVENT\nUID:${k}-${i.date}@agent-trio\nDTSTAMP:${f(0)}\nDTSTART:${f(x.s)}\nDTEND:${f(x.e)}\nSUMMARY:${x.n}\nEND:VEVENT`).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([('BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Agent Trio//EN\n'+ev+'\nEND:VCALENDAR').replace(/\n/g,'\r\n')],{type:'text/calendar'}));a.download='event-plan.ics';a.click()};
+ $('#cp').onclick=()=>{const tx=`${t.n.toUpperCase()} – ${new Date(i.date).toDateString()}\n\nSCHEDULE\n${S.map(x=>`${hm(x.s)}-${hm(x.e)} ${x.n}`).join('\n')}\n\nBUDGET\n${B.map(c=>`${c.n}: ${inr(c.amt)}`).join('\n')}\n\nCHECKLIST\n${plan.tasks.map(x=>`[ ] ${x.n} (${dt(x.due)})`).join('\n')}`;navigator.clipboard.writeText(tx);$('#cp').textContent='Copied'};
+ 
+ document.querySelectorAll('.ci input').forEach(c=>c.onchange=()=>{$('#ckn').textContent=document.querySelectorAll('.ci input:checked').length+'/'+plan.tasks.length});
+ const upd=()=>{plan.bud.forEach(c=>c.short=0);const iss=devil(plan,i,t),bad=iss.some(x=>x.fix),sum=plan.bud.reduce((s,c)=>s+c.amt,0)||1;
+  $('#live').innerHTML=iss.length?'<ul class="rk">'+iss.map(x=>`<li>${x.fix?'Fix needed: ':'Watch: '}${x.m}</li>`).join('')+'</ul>':'<p>The Devil’s Advocate found nothing left to attack.</p>';
+  $('#sh').className='card '+(iss.length?'risk':'ok');$('#sht').textContent=bad?'Needs attention after your edit':iss.length?'Approved, with risks to watch':'Approved by the Devil’s Advocate';
+  $('#tot').textContent=inr(sum);$('#kbud').textContent=inr(sum);$('#kpg').textContent=inr(sum/i.guests);const lo=Math.min(...S.map(x=>x.s)),hi=Math.max(...S.map(x=>x.e));$('#kdur').textContent=dur(hi-lo);B.forEach((c,k)=>{$('#pc'+k).textContent=Math.round(c.amt/sum*100)+'%';$('#bw'+k).style.width=c.amt/sum*100+'%'});
+  S.forEach((x,k)=>{$('#en'+k).textContent=`${x.e-x.s} min, ends ${hm(x.e)}`;const e=$('#bk'+k);e.style.cssText=place(x,k);e.classList.toggle('sm',x.e-x.s<35)});$('#stress').innerHTML=bad?'<div class="hd"><h2>Stress test</h2><p>Paused until the issues above are fixed</p></div>':sHTML(stress(plan,i,t))};
+ document.querySelectorAll('.bl .ed').forEach(e=>e.oninput=()=>{B[+e.dataset.k].amt=Math.max(0,Math.round(+e.value||0));upd()});
+ document.querySelectorAll('.bk .ed').forEach(e=>e.oninput=()=>{if(!e.value)return;const x=S[+e.dataset.k],d=x.e-x.s;x.s=tm(e.value);x.e=x.s+d;x.p=null;upd()});
+ 
+ upd();matchMedia('(max-width:1000px)').matches&&$('#tl').scrollIntoView({behavior:'smooth'})}
+const EMPTY_TL='<div class="empty-tl"><div><b>Your plan appears here</b><span>Set the brief above and press Generate. Three agents draft the schedule, then try to break it.</span></div></div>';
+function reset(){$('#tl').innerHTML=EMPTY_TL;$('#cl').innerHTML='<p class="none">Tasks appear here with due dates once the plan is ready.</p>';$('#tools').hidden=true;$('#cp').textContent='Copy';$('#ckn').textContent='0/0';['kpg','kbud','kdur','kcb'].forEach(k=>$('#'+k).textContent='—');$('#ttl').textContent='New event';$('#dte').textContent='Brief';$('#pt').textContent='Agent Trio'}
+reset();$('#rday').textContent=new Date().getDate();
+try{$('#ep').value=localStorage.ep||''}catch(e){}
+const d=new Date(Date.now()+30*DAY);$('#date').value=d.toISOString().slice(0,10);
+$('#f').onsubmit=async e=>{e.preventDefault();const b=$('#go');b.disabled=true;b.textContent='Working…';
+ await run({type:$('#type').value,date:new Date($('#date').value+'T00:00').getTime(),start:$('#start').value,budget:+$('#budget').value,guests:+$('#guests').value});
+ b.disabled=false;b.textContent='Generate plan'};
+(()=>{const b=$('#cfg'),p=$('#pop');b.onclick=()=>{p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden))};addEventListener('keydown',e=>{if(e.key=='Escape'){p.hidden=true;b.setAttribute('aria-expanded','false')}});document.addEventListener('click',e=>{if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target)){p.hidden=true;b.setAttribute('aria-expanded','false')}})})();
+$('#pr').textContent=Object.entries(PROMPTS).map(([k,v])=>'['+k+']\n'+v).join('\n\n');
+</script></body></html>
